@@ -111,6 +111,7 @@ Relações (Prisma):
 Organizador ──< Bolao ──< Cartela ──< Pagamento
                   │           │
                   ├──< Concurso│
+                  ├──< FaixaPremio
                   │            │
               PontoDeVenda ────┘
 ```
@@ -130,10 +131,20 @@ Organizador ──< Bolao ──< Cartela ──< Pagamento
 - **Cache:** `dezenasSorteadas` (array — união de todos os concursos)
 
 **`FaixaPremio`** — as faixas de prêmio de um bolão (dado configurável).
-- `id`, `bolaoId`, `tipo` (`MAX_PONTOS` | `PENULTIMO` | `MENOS_PONTOS` | `SEGUNDA_RODADA`),
-  `descricao`, `valor` (decimal)
-- Ex.: `MAX_PONTOS`=26.000 (10 dezenas), `PENULTIMO`=3.300 (9 dezenas),
-  `MENOS_PONTOS`=2.300, `SEGUNDA_RODADA`=1.136
+- `id`, `bolaoId`, `tipo`, `descricao`, `valor` (decimal)
+- `tipo` (enum) e o **critério de ganhador** de cada faixa:
+
+  | `tipo` | Critério de ganhador | Natureza | Ex. (Mega) |
+  |---|---|---|---|
+  | `TODAS_DEZENAS` | `acertos == dezenasPorCartela` (gabaritou) | absoluto | R$ 26.000 (10 dezenas) |
+  | `UMA_ABAIXO` | `acertos == dezenasPorCartela - 1` | absoluto | R$ 3.300 (9 dezenas) |
+  | `MENOS_PONTOS` | `acertos == menor acerto entre as cartelas elegíveis` | relativo | R$ 2.300 |
+  | `SEGUNDA_RODADA` | prêmio extra (mecânica a confirmar — §9) | — | R$ 1.136 |
+
+- **Importante:** os critérios de `TODAS_DEZENAS`/`UMA_ABAIXO` são **absolutos** (limiar fixo
+  em cima do nº de acertos), e **não** devem ser confundidos com a classificação de exibição
+  "mais pontos" da §5.3, que é **relativa** (o maior acerto observado no momento). Os dois só
+  coincidem quando alguém de fato atingiu o limiar absoluto.
 - Modeladas como dados (não hard-coded) para suportar outras configurações de bolão.
 
 **`Cartela`** — a aposta de um participante.
@@ -179,17 +190,29 @@ Dezena sorteada repetida entre concursos conta uma vez (usa conjunto).
 2. Recomputa `acertos` de cada cartela.
 (Os campos de cache são só otimização; sempre reconstrutíveis a partir dos concursos.)
 
-**5.3 — Classificação**
-- **Mais pontos:** cartelas com o maior valor de `acertos`.
-- **Menos pontos:** cartelas com o menor valor de `acertos`.
+**5.3 — Classificação (exibição, relativa)**
+- **Mais pontos:** cartelas com o maior valor de `acertos` observado no momento.
+- **Menos pontos:** cartelas com o menor valor de `acertos` observado no momento.
 - **Contadores:** nº de cartelas com 10, com 9, "liderando com mais/menos".
 - A classificação exibe **todas** as cartelas, marcando visualmente quem está **em dia**.
+- Estes conceitos são **relativos** (dependem do que já foi sorteado) e servem à exibição;
+  não confundir com os critérios de prêmio absolutos da §5.4.
 
 **5.4 — Prêmios e fechamento**
-- Para cada `FaixaPremio`, identifica os ganhadores **em dia** e calcula o **rateio**
-  (`valor ÷ nº de ganhadores em dia`).
-- Regra especial: **se não houver ganhador na faixa de 9 dezenas** (`PENULTIMO`),
-  o valor dessa faixa é dividido **50% para o grupo "mais pontos" / 50% para "menos pontos"**.
+
+**Elegibilidade:** só entram no rateio as cartelas **em dia**. Na v1, "em dia" =
+possui pagamento registrado na **1ª rodada** (ver §9.2 — item em aberto sobre valor mínimo).
+
+- Para cada `FaixaPremio`, seleciona os ganhadores **elegíveis** pelo critério da faixa
+  (tabela da §4) e calcula o **rateio** = `valor ÷ nº de ganhadores elegíveis`, em partes iguais.
+- **Regra 50/50 (fallback da faixa `UMA_ABAIXO`):** se essa faixa **não tiver nenhum ganhador**
+  (ninguém com `dezenasPorCartela - 1` acertos), o seu `valor` é dividido:
+  - **50% para o grupo "mais pontos"** = cartelas elegíveis com o **maior** acerto observado
+    (conceito relativo da §5.3), rateado em partes iguais entre elas;
+  - **50% para o grupo "menos pontos"** = cartelas elegíveis com o **menor** acerto observado,
+    rateado em partes iguais entre elas.
+  - Nesse cenário, "mais pontos" é necessariamente **relativo** (líderes atuais), pois por
+    definição ninguém atingiu o limiar absoluto de `UMA_ABAIXO`/`TODAS_DEZENAS`.
 - Tela de **fechamento** consolida ganhadores e valores finais por faixa.
 
 ---
@@ -208,6 +231,10 @@ Dezena sorteada repetida entre concursos conta uma vez (usa conjunto).
 | **Pagamentos** | por cartela; filtros *em dia / devendo / por vendedor*; total arrecadado |
 | **Fechamento** | aplica regras de premiação e mostra ganhadores + valores finais |
 | **Exportar PDF** | gera PDF no formato atual |
+
+> **Conta do organizador:** na v1 (mono-organizador) **não há tela de cadastro público**.
+> A conta é provisionada por **seed/script** na configuração inicial; a tela de Login apenas
+> autentica essa conta.
 
 **Cadastro rápido de cartela (crítico — ataca a maior dor):**
 - Número **automático** (sequencial no bolão).
