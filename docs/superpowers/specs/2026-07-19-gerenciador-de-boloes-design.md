@@ -69,7 +69,7 @@ confortavelmente com **centenas a poucos milhares** de cartelas por bolão.
 ## 3. Stack e arquitetura
 
 - **Next.js 16 (App Router) + TypeScript**
-- **Tailwind CSS + shadcn/ui** (responsivo: opera no PC, funciona no celular)
+- **MUI (Material UI) v6 + MUI X (DataGrid)** — estilização via tema MUI/Emotion (`sx`/`styled`), responsivo (opera no PC, funciona no celular). Sem Tailwind/shadcn.
 - **PostgreSQL + Prisma** (ORM)
 - **Server Actions** para as operações do admin (evita API REST manual)
 - **Deploy na Railway** (app + Postgres no mesmo projeto)
