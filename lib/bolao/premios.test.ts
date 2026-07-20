@@ -78,4 +78,31 @@ describe('apurarPremios', () => {
     expect(f.ganhadores).toEqual([]);
     expect(f.valorPorGanhador).toBe(0);
   });
+
+  it('lança erro quando há faixas do mesmo tipo duplicadas', () => {
+    const dup: FaixaPremio[] = [
+      { tipo: 'MENOS_PONTOS', descricao: 'A', valor: 1000 },
+      { tipo: 'MENOS_PONTOS', descricao: 'B', valor: 500 },
+    ];
+    expect(() => apurarPremios([c(1, 2)], dup, CONFIG_MEGA_SENA)).toThrow(/duplicada/);
+  });
+
+  it('retorna rateio exato, sem arredondar (arredondamento é da camada de fechamento)', () => {
+    const faixas: FaixaPremio[] = [{ tipo: 'MENOS_PONTOS', descricao: 'Menos pontos', valor: 100 }];
+    const cartelas = [c(1, 2), c(2, 2), c(3, 2)];
+    const r = apurarPremios(cartelas, faixas, CONFIG_MEGA_SENA);
+    expect(faixa(r, 'Menos pontos').valorPorGanhador).toBeCloseTo(33.333333, 5);
+  });
+
+  it('regra 50/50 com todos empatados: grupos coincidem e o total por pessoa é justo', () => {
+    const faixas: FaixaPremio[] = [{ tipo: 'UMA_ABAIXO', descricao: '9 dezenas', valor: 3000 }];
+    const cartelas = [c(1, 4), c(2, 4)]; // ninguém com 9; empatados em 4
+    const r = apurarPremios(cartelas, faixas, CONFIG_MEGA_SENA);
+    const mais = faixa(r, '50% mais pontos');
+    const menos = faixa(r, '50% menos pontos');
+    expect(mais.ganhadores.map((g) => g.numero)).toEqual([1, 2]);
+    expect(menos.ganhadores.map((g) => g.numero)).toEqual([1, 2]);
+    expect(mais.valorPorGanhador).toBe(750);
+    expect(menos.valorPorGanhador).toBe(750);
+  });
 });

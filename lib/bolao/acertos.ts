@@ -11,7 +11,13 @@ export function unirDezenasSorteadas(concursos: Concurso[]): Set<number> {
   return sorteadas;
 }
 
-/** Quantas dezenas da cartela já foram sorteadas. */
+/**
+ * Quantas dezenas da cartela já foram sorteadas.
+ *
+ * Assume que `dezenasCartela` NÃO contém repetições — isso é garantido pela
+ * validação de cadastro (a definir em plano posterior). Se houver dezenas
+ * repetidas na entrada, cada repetição é contada como um acerto adicional.
+ */
 export function calcularAcertos(dezenasCartela: number[], sorteadas: Set<number>): number {
   let total = 0;
   for (const dezena of dezenasCartela) {
