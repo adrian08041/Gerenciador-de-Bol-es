@@ -293,6 +293,10 @@ foi digitado.
    há um valor mínimo esperado por cartela.
 3. **Formato exato do PDF** — reproduzir fielmente o layout atual (cabeçalho-resumo, grade
    1–60, listas de líderes) a partir dos exemplos fornecidos.
+4. **Política de arredondamento do rateio** — o motor (`lib/bolao/premios.ts`) devolve o
+   valor por ganhador **exato** (float, sem arredondar). Falta decidir como a camada de
+   fechamento arredonda e distribui o resto (ex.: centavos que sobram numa divisão não
+   exata como R$ 100 ÷ 3). Definir junto com o fechamento.
 
 ---
 

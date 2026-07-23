@@ -38,6 +38,9 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# superpowers (brainstorm visual companion, mockups temporários)
+/.superpowers/
 next-env.d.ts
 
 # Arquivos temporários de trabalho
@@ -46,3 +49,6 @@ scaffold-tmp/
 
 # Prisma
 prisma/*.db
+
+# PDFs de exemplo gerados na raiz (artefatos de teste manual)
+/*.pdf
