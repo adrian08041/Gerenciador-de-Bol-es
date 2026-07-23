@@ -12,7 +12,7 @@ export function Banner({ nome, sub, labelDireita, valorDireita }: {
     <View style={estilos.banner}>
       <View>
         <Text style={estilos.bannerNome}>{nome}</Text>
-        <Text style={estilos.bannerSub}>{sub ?? 'Bolão entre amigos · Mega-Sena'}</Text>
+        <Text style={estilos.bannerSub}>{sub ?? 'Mega Patos Magalhães · Mega-Sena'}</Text>
       </View>
       {valorDireita ? (
         <View>

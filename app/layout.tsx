@@ -6,7 +6,7 @@ const roboto = Roboto({ weight: ['400', '500', '700'], subsets: ['latin'], displ
 const robotoMono = Roboto_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-roboto-mono' });
 
 export const metadata: Metadata = {
-  title: 'Gerenciador de Bolões',
+  title: 'Mega Patos Magalhães',
   description: 'Gestão de bolões da Mega-Sena',
 };
 

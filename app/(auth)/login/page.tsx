@@ -45,7 +45,7 @@ export default function LoginPage() {
               <Casino sx={{ fontSize: 40, color: '#fff' }} />
             </Box>
             <Typography variant="h5" sx={{ fontWeight: 700 }} color="primary">
-              Gerenciador de Bolões
+              Mega Patos Magalhães
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Área Administrativa

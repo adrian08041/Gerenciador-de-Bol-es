@@ -50,7 +50,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </Box>
         <Box>
           <Typography variant="body1" sx={{ fontWeight: 700, color: 'primary.main', lineHeight: 1.2 }}>
-            Bolões
+            Mega Patos Magalhães
           </Typography>
           <Typography variant="caption" color="text.secondary">
             Administração
@@ -110,7 +110,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </IconButton>
           <Casino sx={{ mr: 1, opacity: 0.9 }} />
           <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700, letterSpacing: 0.3 }}>
-            Gerenciador de Bolões
+            Mega Patos Magalhães
           </Typography>
         </Toolbar>
       </AppBar>
