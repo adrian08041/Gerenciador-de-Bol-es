@@ -29,6 +29,9 @@ export async function criarBolao(_prev: BolaoFormState, formData: FormData): Pro
   await prisma.bolao.create({
     data: {
       nome: d.nome,
+      // Nasce ATIVO: o link público funciona assim que o organizador compartilha
+      // (não há tela de "ativar" no admin; RASCUNHO daria 404 na área pública).
+      status: 'ATIVO',
       slugPublico: await slugUnico(gerarSlug(d.nome)),
       universoMin: d.universoMin,
       universoMax: d.universoMax,
